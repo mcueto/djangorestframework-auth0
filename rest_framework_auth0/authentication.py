@@ -7,7 +7,10 @@ from django.contrib.auth.backends import (
 from django.contrib.auth.models import (
     Group,
 )
-from django.utils.translation import ugettext as _
+try:
+    from django.utils.translation import gettext as _
+except ImportError:
+    from django.utils.translation import ugettext as _
 from rest_framework import exceptions
 from rest_framework_auth0.settings import (
     auth0_api_settings,
@@ -93,11 +96,7 @@ class Auth0JSONWebTokenAuthentication(BaseAuthentication, RemoteUserBackend):
 
         user = None
 
-        if auth0_api_settings.REPLACE_PIPE_FOR_DOTS_IN_USERNAME:
-            username = self.clean_username(remote_user)
-
-        else:
-            username = remote_user
+        username = self.get_username(remote_user)
 
         logger.debug(
             "username = {username}".format(
@@ -211,3 +210,12 @@ class Auth0JSONWebTokenAuthentication(BaseAuthentication, RemoteUserBackend):
         )
 
         return username
+
+    def get_username(self, remote_user):
+        """
+        Return the username value used with the Django user model.
+        """
+        if auth0_api_settings.REPLACE_PIPE_FOR_DOTS_IN_USERNAME:
+            return self.clean_username(remote_user)
+
+        return remote_user

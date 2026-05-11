@@ -83,6 +83,19 @@ AUTH0 = {
 }
 ```
 
+By default, Auth0 user IDs such as `auth0|123456` are stored as Django usernames
+with the pipe replaced by a dot (`auth0.123456`), which keeps compatibility with
+the default Django user model. If your project uses a custom user model that
+allows pipe characters in the username field, you can preserve the Auth0 user ID
+exactly as received:
+
+```python
+AUTH0 = {
+  # ...
+  'REPLACE_PIPE_FOR_DOTS_IN_USERNAME': False,
+}
+```
+
 4. Add the `Authorization` Header to all of your REST API request, prefixing `Bearer` to your token(default in common REST clients & Postman):
 ```
 Authorization: Bearer <AUTH0_GIVEN_TOKEN>
