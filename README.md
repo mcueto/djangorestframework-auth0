@@ -83,6 +83,16 @@ AUTH0 = {
 }
 ```
 
+Optional settings for username handling:
+``` python
+AUTH0 = {
+  ...,
+  # By default auth0|123 gets normalized to auth0.123 for Django's default user model.
+  # Set to False if your custom user model accepts the pipe character.
+  'REPLACE_PIPE_FOR_DOTS_IN_USERNAME': False,
+}
+```
+
 4. Add the `Authorization` Header to all of your REST API request, prefixing `Bearer` to your token(default in common REST clients & Postman):
 ```
 Authorization: Bearer <AUTH0_GIVEN_TOKEN>

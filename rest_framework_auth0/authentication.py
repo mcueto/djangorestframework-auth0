@@ -144,13 +144,15 @@ class Auth0JSONWebTokenAuthentication(BaseAuthentication, RemoteUserBackend):
         with the current user (the user of the token).
         """
         if auth0_api_settings.AUTHORIZATION_EXTENSION:
+            user_identifier = self.get_user_identifier(user)
+
             logger.debug(
                 "Using Auth0 Authorization Extension"
             )
 
             logger.debug(
                 "Clearing groups for user: {username}".format(
-                    username=user.username
+                    username=user_identifier
                 )
             )
 
@@ -172,7 +174,7 @@ class Auth0JSONWebTokenAuthentication(BaseAuthentication, RemoteUserBackend):
             except Exception:  # No groups where defined in Auth0?
                 logger.warning(
                     "No groups were defined for user: {username}".format(
-                        username=user.username
+                        username=user_identifier
                     )
                 )
 
@@ -184,7 +186,7 @@ class Auth0JSONWebTokenAuthentication(BaseAuthentication, RemoteUserBackend):
                 logger.debug(
                     "Associating group {group} with user {username}".format(
                         group=group,
-                        username=user.username
+                        username=user_identifier
                     )
                 )
 
@@ -211,3 +213,10 @@ class Auth0JSONWebTokenAuthentication(BaseAuthentication, RemoteUserBackend):
         )
 
         return username
+
+    def get_user_identifier(self, user):
+        """
+        Returns a readable user identifier across default and custom user models.
+        """
+        username_field = getattr(user, 'USERNAME_FIELD', 'username')
+        return getattr(user, username_field, getattr(user, 'username', str(user.pk)))

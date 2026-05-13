@@ -34,3 +34,20 @@ AUTH0 = {
 
 In order to select one of them when the authentication is needed -a POST request, for example- you need to add a header called **Client-Code** -by default, but you can customize it-.
 The names of the clients are **case sensitive**.
+
+--
+Custom User Model with `|` in user id
+-----------
+Auth0 user ids are usually shaped as `provider|id` (for example `auth0|123`).
+By default this package rewrites `|` to `.` to be compatible with Django's
+default `User` model username constraints.
+
+If your custom user model supports `|` in its username field, disable the
+rewrite:
+
+``` python
+AUTH0 = {
+  ...,
+  'REPLACE_PIPE_FOR_DOTS_IN_USERNAME': False,
+}
+```
