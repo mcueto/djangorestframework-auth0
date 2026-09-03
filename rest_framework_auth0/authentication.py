@@ -202,7 +202,7 @@ class Auth0JSONWebTokenAuthentication(BaseAuthentication, RemoteUserBackend):
         """
         logger.debug("Cleaning username")
 
-        username = username.replace('|', '.')
+    username=username.replace(|','.') if not getattr(auth0_api_settings,'DISABLE_PIPE_REPLACEMENT', False) else username 
 
         logger.debug(
             "Clean username: {username}".format(
